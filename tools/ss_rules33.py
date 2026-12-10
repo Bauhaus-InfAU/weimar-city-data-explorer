@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-ss_rules33.py — TASK_33 rules for build_space_syntax_roads.py (parts C, D, E, F, G).
+ss_rules33.py rules for build_space_syntax_roads.py (parts C, D, E, F, G).
 
-Kept in its own module so the TASK_31/32 pipeline in build_space_syntax_roads.py stays readable. Every
+Kept in its own module so the earlier pipeline in build_space_syntax_roads.py stays readable. Every
 function takes the builder's `Graph` (duck-typed) or plain source-line dicts and returns a change count.
 
   C plaza_lines            plazas by perimeter, no invented diagonals (replaces plaza_star_lines)
   D close_gaps             re-connect opposing free ends that the cleaning rules pulled apart
-  E building_zone,         footprints (TASK_30) as a forbidden zone: clip, re-attach, flag real passages
+  E building_zone,         footprints as a forbidden zone: clip, re-attach, flag real passages
     clip_lines_to_outside,
     restore_passages
   F drop_parallel_paths,   redundancy: parallel footway along a street axis, redundant detour edges,
@@ -120,7 +120,7 @@ def manual_lines(network, work):
 
 # --------------------------------------------------------------------------- C: plazas
 def plaza_lines(lines, work, stats, plaza_polys, snap_tol=3.0, simplify_tol=2.0):
-    """TASK_33 part C. Replaces the TASK_31/32 `plaza_star_lines`, which cut every line at the plaza boundary and
+    """Replaces the earlier `plaza_star_lines`, which cut every line at the plaza boundary and
     replaced the inside by a star of entry->hub lines (the "diagonals crossing" complaint; it also deleted real
     perimeter paths that lie entirely inside a plaza, e.g. the 361 m axis named Jorge-Semprún-Platz).
 
@@ -171,7 +171,7 @@ def plaza_lines(lines, work, stats, plaza_polys, snap_tol=3.0, simplify_tol=2.0)
 
 # --------------------------------------------------------------------------- E: buildings
 class BuildingZone:
-    """The TASK_30 footprints as a forbidden zone, indexed. One `unary_union` of 63 450 polygons is far too slow
+    """The building footprints as a forbidden zone, indexed. One `unary_union` of 63 450 polygons is far too slow
     for per-segment tests, so the polygons are kept separate behind an STRtree and only the candidates near a
     line are intersected."""
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ss_protected.py — TASK_33 part B: the protected list of main routes for the Space Syntax networks.
+ss_protected.py part B: the protected list of main routes for the Space Syntax networks.
 
 A protected segment may not be deleted (spur / lollipop / detour / redundancy / island rules) and may not be
 straightened past `straight_tol`; it may still be noded, snapped and Douglas-Peucker simplified.

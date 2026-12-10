@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-bake_alkis_attrs.py — TASK_28 part B: bake ALKIS attributes into the layer GeoJSONs.
+bake_alkis_attrs.py part B: bake ALKIS attributes into the layer GeoJSONs.
 
 Reads the raw WFS pages from data/raw/alkis_wfs_v2/ (see fetch_alkis_wfs_attrs.py) and
 writes into web/layers/data/:

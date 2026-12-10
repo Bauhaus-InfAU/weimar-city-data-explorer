@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-check_space_syntax_roads.py — TASK_31 part D: independent connectivity / topology check of the
+check_space_syntax_roads.py part D: independent connectivity / topology check of the
 weimar_ss_*.geojson files (does not import the builder). Loads GeoJSON -> EPSG:25832 -> Shapely/networkx.
 
   python tools/check_space_syntax_roads.py            # table for raw + light/medium/strong, both networks
@@ -22,7 +22,7 @@ DATA = ROOT / "web" / "layers" / "data"
 PROC = ROOT / "data" / "processed" / "space_syntax"
 TO = Transformer.from_crs(4326, 25832, always_xy=True).transform
 MIN_SEG = {"light": 8, "medium": 15, "strong": 25, "raw": 0}
-SPUR = {"light": 25, "medium": 40, "strong": 70, "raw": 0}      # TASK_32 (v1: 15/25/40)
+SPUR = {"light": 25, "medium": 40, "strong": 70, "raw": 0}      # (v1: 15/25/40)
 LOOP = {"light": 80, "medium": 120, "strong": 200, "raw": 0}
 BUFFER_M = 2000.0
 
@@ -60,14 +60,14 @@ def check(path, min_seg, bound, spur=0, loop=0):
                     continue
                 if br[i] or br[j]: unl += 1
                 else: cross += 1
-    # TASK_32: free ends shorter than spur_len (not on the border) and pendant loops <= loop_max
+    # free ends shorter than spur_len (not on the border) and pendant loops <= loop_max
     short_free = short_free_protected = 0
     for n, dg in deg.items():
         if dg == 1 and n not in border:
             (u, v, dat), = G.edges(n, data=True)
             other = v if u == n else u
             if deg[other] >= 3 and lines[dat["i"]].length < spur:
-                # TASK_33: a protected main route is exempt from the spur rule, so it is counted separately
+                # a protected main route is exempt from the spur rule, so it is counted separately
                 if fc["features"][dat["i"]]["properties"].get("protected"):
                     short_free_protected += 1
                 else:

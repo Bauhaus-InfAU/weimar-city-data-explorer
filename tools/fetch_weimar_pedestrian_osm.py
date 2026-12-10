@@ -3,7 +3,7 @@
 fetch_weimar_pedestrian_osm.py — build a static GeoJSON of the pedestrian /
 cycle network for the Weimar AOI from OpenStreetMap via Overpass.
 
-TASK_05 Part 4. Separate resource from every official-source layer in this
+Separate resource from every official-source layer in this
 project — licence is **ODbL**, attribution "© OpenStreetMap contributors",
 not to be merged with any dl-de/by-2-0 derivative.
 

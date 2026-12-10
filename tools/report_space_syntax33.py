@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-report_space_syntax33.py — TASK_33: the v2 -> v3 comparison table and the network composition.
+report_space_syntax33.py — the v2 -> v3 comparison table and the network composition.
 
-Reads the built files plus the archived TASK_32 output (data/processed/space_syntax_v2_task32) and prints
+Reads the built files plus the archived v2 output (data/processed/space_syntax_v2_task32) and prints
 markdown-ready rows: segments, nodes, length, components, free ends, straight edges, vertices, protected,
 inside-building segments — and, per network/preset, what the segments are made of (srcClass) and what each
 rule removed.
@@ -70,7 +70,7 @@ def main():
         v2 = stats(V2 / f"weimar_ss_{net}_{v2p}.geojson")
         if v2:
             rep[f"{net}/v2_{v2p}"] = v2
-            print(f"| {net} v2 ({v2p}, TASK_32) | {v2['segments']} | {v2['nodes']} | {v2['length_km']} | {v2['components']} "
+            print(f"| {net} v2 ({v2p}) | {v2['segments']} | {v2['nodes']} | {v2['length_km']} | {v2['components']} "
                   f"| {v2['free_ends']} | {v2['straight']} | {v2['vertices']} | – | – |")
         for preset in PRESETS:
             s = stats(DATA / f"weimar_ss_{net}_{preset}.geojson")

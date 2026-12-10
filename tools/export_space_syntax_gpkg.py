@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-export_space_syntax_gpkg.py — TASK_34 part 4: GeoPackages for manual editing in QGIS.
+export_space_syntax_gpkg.py part 4: GeoPackages for manual editing in QGIS.
 
 Writes, in EPSG:25832 (geopandas / pyogrio):
-  output/qgis/weimar_ss_car.gpkg          layers: network (weimar_ss_car_strong.geojson, v2/TASK_32, untouched)
+  output/qgis/weimar_ss_car.gpkg          layers: network (weimar_ss_car_strong.geojson, v2, untouched)
                                                    removed (weimar_ss_car_strong_removed.geojson)
   output/qgis/weimar_ss_pedestrian.gpkg   layers: network (weimar_ss_pedestrian_<preset>.geojson)
                                                    removed (weimar_ss_pedestrian_<preset>_removed.geojson)
@@ -56,9 +56,9 @@ def main(preset="medium"):
         write(OUT / "weimar_ss_union.gpkg", {"union": _gdf(union_path)})
     readme = OUT / "README.txt"
     readme.write_text(
-        "TASK_34 — Space Syntax networks for manual editing in QGIS (EPSG:25832)\n"
+        "Space Syntax networks for manual editing in QGIS (EPSG:25832)\n"
         "========================================================================\n\n"
-        "weimar_ss_car.gpkg          layer 'network' = the car reference (v2/TASK_32), layer 'removed' = what\n"
+        "weimar_ss_car.gpkg          layer 'network' = the car reference (v2), layer 'removed' = what\n"
         "                            the automatic rules took out (for reference — car is not meant to be\n"
         "                            re-derived, but you can still hand-edit it if needed).\n"
         f"weimar_ss_pedestrian.gpkg  layer 'network' = pedestrian preset '{preset}', layer 'removed' = what the\n"

@@ -1,4 +1,4 @@
-"""TASK_45 — add nature and roads, draped on the terrain, to the whole-city LOD2 + terrain model.
+"""Add nature and roads, draped on the terrain, to the whole-city LOD2 + terrain model.
 
 Reads   output/weimar_lod2_terrain_city/weimar_lod2_terrain_city.3dm   (built by tools/export_lod2_terrain_city.py; NOT changed)
 Writes  output/weimar_lod2_terrain_city/weimar_lod2_terrain_city_full.3dm   (+ section "fullModel" in manifest.json, ATTRIBUTION.txt)

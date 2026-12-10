@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-prepare_ss_final.py — TASK_35: bring the user's hand-drawn Space Syntax networks (car + pedestrian,
+prepare_ss_final.py — bring the user's hand-drawn Space Syntax networks (car + pedestrian,
 drawn by hand in QGIS, folder "new fo ss" next to/inside the project) into the platform.
 
 Her drawing is the source of truth. This script never deletes, simplifies, straightens or thins a
@@ -13,7 +13,7 @@ real line — it only:
      spliced into car's own coordinate list (car objects are not split unless SPLIT_CAR_AT_JUNCTIONS);
      an at-grade pedestrian x car crossing splits pedestrian and gets the same vertex spliced into car.
   C. clips both layers to the Base border working plane (web/layers/base_border.json) — Space Syntax
-     is scoped to the city centre only, per TASK_35. Unclipped versions are kept on disk.
+     is scoped to the city centre only. Unclipped versions are kept on disk.
   D. writes the platform's final GeoJSON files and wires them into web/layers/layers.json.
 
 Rerun after every new edit in QGIS:  python tools/prepare_ss_final.py
@@ -91,7 +91,7 @@ def _gpkg_geom_to_shapely(blob):
 
 def load_features(path):
     """Returns (features, is_utm). Supports GeoJSON natively; Shapefile via pyshp; GeoPackage via
-    sqlite3 + shapely.wkb (no native GIS libraries — Smart App Control friendly, per TASK_35)."""
+    sqlite3 + shapely.wkb (no native GIS libraries — Smart App Control friendly)."""
     ext = path.suffix.lower()
     if ext in (".geojson", ".json"):
         fc = json.loads(path.read_text(encoding="utf-8"))
@@ -724,7 +724,7 @@ def check_car_join(car_lines, ped_lines):
         for k in (0, -1):
             xy = g.coords[k]
             if deg[(round(xy[0], 2), round(xy[1], 2))] != 1:
-                continue  # only free ends, like TASK_34's check
+                continue  # only free ends, like the earlier check
             p = Point(xy)
             near = car_tree.query(p.buffer(CAR_NODE_TOL + 0.01))
             if len(near) == 0:
@@ -887,18 +887,18 @@ def wire_layers_json():
     for l in j["layers"]:
         if l["id"] == "weimar_ss_car":
             l["url"] = "layers/data/weimar_ss_car_final.geojson"
-            l["description"] = ("Space Syntax car network, drawn by hand in QGIS (TASK_35) — her drawing is "
+            l["description"] = ("Space Syntax car network, drawn by hand in QGIS — her drawing is "
                                  "the source of truth, nothing simplified/straightened/thinned. Topology-noded "
                                  "(ends snapped, real crossings split into graph nodes), joined to pedestrian "
                                  "at identical shared vertices, clipped to Base border (city centre only). "
-                                 "Presets from TASK_31-34 stay on disk, unused. Off by default.")
+                                 "Presets stay on disk, unused. Off by default.")
         elif l["id"] == "weimar_ss_pedestrian":
             l["url"] = "layers/data/weimar_ss_pedestrian_final.geojson"
-            l["description"] = ("Space Syntax pedestrian network, drawn by hand in QGIS (TASK_35) — her drawing "
+            l["description"] = ("Space Syntax pedestrian network, drawn by hand in QGIS — her drawing "
                                  "is the source of truth, nothing simplified/straightened/thinned. Topology-noded, "
                                  "every end near car snapped exactly onto it (car gets the same vertex, never "
                                  "split unless SPLIT_CAR_AT_JUNCTIONS), clipped to Base border (city centre only). "
-                                 "Presets from TASK_31-34 stay on disk, unused. Off by default.")
+                                 "Presets stay on disk, unused. Off by default.")
     sb = j.get("sidebar", {}).get("computational", [])
     for g in sb:
         if g.get("name") == "Space Syntax":

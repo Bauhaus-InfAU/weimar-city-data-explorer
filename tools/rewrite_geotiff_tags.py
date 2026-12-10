@@ -1,4 +1,4 @@
-"""TASK_23 — rewrite DEM GeoTIFFs with the fixed tag layout (same pixels, new tags)."""
+"""Rewrite DEM GeoTIFFs with the fixed tag layout (same pixels, new tags)."""
 import sys
 from pathlib import Path
 import numpy as np, tifffile

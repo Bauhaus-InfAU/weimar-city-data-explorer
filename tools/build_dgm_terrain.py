@@ -1,8 +1,8 @@
 """
-TASK 10 — turn the downloaded DGM1 tiles into (a) one canonical GeoTIFF DEM for
+turn the downloaded DGM1 tiles into (a) one canonical GeoTIFF DEM for
 the Weimar AOI and (b) a Terrarium-encoded raster-dem tile pyramid for MapLibre.
 
-Why this and not rasterio / rio-rgbify (what TASK_10 asked for): on this machine
+Why this and not rasterio / rio-rgbify (what was asked for): on this machine
 Smart App Control is in enforcement mode
 (HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy\\VerifiedAndReputablePolicyState = 1)
 and blocks the freshly-built native .pyd / bundled GDAL DLLs that ship in the
@@ -300,7 +300,7 @@ def build_tiles(mosaic, e0, n0):
 # main
 # --------------------------------------------------------------------------- #
 def main():
-    print("TASK 10 — DGM -> canonical GeoTIFF + MapLibre raster-dem tiles\n")
+    print(" — DGM -> canonical GeoTIFF + MapLibre raster-dem tiles\n")
 
     tiles = enumerate_tiles()
     aw, as_, ae, an = aoi_bounds_25832()
@@ -356,7 +356,7 @@ def main():
         "name": "Weimar DGM1 (2014-2019) terrain",
         "description": "Terrarium-encoded raster-dem tiles from the Thuringia DGM1 "
                        "(1 m airborne-laserscanning DTM), EPSG:25832 -> 3857. "
-                       "TASK 10 prototype: Blue-green Infrastructure viewport only.",
+                       "Prototype: Blue-green Infrastructure viewport only.",
         "encoding": "terrarium",
         "tileSize": TILE_PX,
         "minzoom": ZOOM_MIN,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_building_footprints.py — TASK_30: flat "Building footprints" layer.
+build_building_footprints.py — flat "Building footprints" layer.
 
 Reads web/layers/data/weimar_buildings_footprint_height.geojson (already enriched by
 bake_alkis_attrs.py) and writes web/layers/data/weimar_building_footprints.geojson:

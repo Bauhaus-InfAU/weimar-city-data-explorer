@@ -1,4 +1,4 @@
-"""TASK_24 — terrain + draped buildings as plain OBJ in EPSG:25832 (Heron-free path for Rhino)."""
+"""Terrain + draped buildings as plain OBJ in EPSG:25832 (Heron-free path for Rhino)."""
 import json
 from pathlib import Path
 import numpy as np, tifffile, shapely

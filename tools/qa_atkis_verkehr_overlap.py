@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""TASK_14 QA: Hausdorff near-duplicate scan + coverage metric + visual seam check.
+"""QA: Hausdorff near-duplicate scan + coverage metric + visual seam check.
 
 Re-uses the same parsing as tools/merge_weimar_atkis_verkehr.py so the feature set
 matches the layers just written. Splits kept features into "old" (id first seen in
-the 4 pre-TASK_14 exports) vs "added" (id first seen in the 4 new exports) for the
+the 4 earlier exports) vs "added" (id first seen in the 4 new exports) for the
 visual seam check.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ TO_4326 = pyproj.Transformer.from_crs("EPSG:25832", "EPSG:4326", always_xy=True)
 TO_25832 = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:25832", always_xy=True)
 _to25832 = lambda geom: shp_transform(lambda x, y, z=None: TO_25832.transform(x, y), geom)
 
-# pre-TASK_14 exports (TASK_07 + TASK_13 batch)
+# earlier exports (batch)
 OLD_FILES = {
     "WFS_atkis_thema_ATKIS_VERKEHR_2026831_19479.xml",
     "WFS_atkis_thema_ATKIS_VERKEHR_202691_124657.xml",
@@ -199,7 +199,7 @@ def main():
     ax.plot([], [], color="#d1361b", lw=1.5,
             label=f"AX_Strassenachse — added ({len(added_lines_str)})")
     ax.set_aspect("equal")
-    ax.set_title("TASK_14 — ATKIS Strassenachse: existing (grey) vs newly added (red)")
+    ax.set_title("ATKIS Strassenachse: existing (grey) vs newly added (red)")
     ax.legend(loc="upper left")
     fig.tight_layout()
     p = OUT / "task14_strassenachse_seams.png"

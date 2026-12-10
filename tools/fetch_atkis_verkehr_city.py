@@ -3,13 +3,13 @@
 fetch_atkis_verkehr_city.py — ATKIS Basis-DLM "Verkehr" (atkis_thema:ATKIS_VERKEHR) for the WHOLE city, straight from
 the WFS, for the city-wide Space Syntax networks.
 
-Why: the TASK_07 source was downloaded by hand (8 rectangles through the OpenData Download Client) and misses the
+Why: the earlier source was downloaded by hand (8 rectangles through the OpenData Download Client) and misses the
 eastern half of Ortsteil Taubach (~1 300 buildings, no street axis at all). The WFS behind that client
 (adv_atkis_thema_wfs on geoproxy) has no captcha, so the whole city bbox is fetched here, paged.
 
 Output goes to data/processed/atkis_verkehr_city/weimar_atkis_<objektart>.geojson — a SEPARATE set: the platform
 file of that type unchanged (her QGIS edits included) + the WFS features whose gmlId it lacks (`addedFromWfs`). The
-platform's web/layers/data/weimar_atkis_*.geojson (design layers, TASK_07/31) are not touched. Same parsing, same
+platform's web/layers/data/weimar_atkis_*.geojson (design layers) are not touched. Same parsing, same
 keep-if-it-touches-the-boundary rule and same geojson_clean pass as fetch_weimar_atkis_verkehr.py.
 Raw WFS pages: data/raw/atkis_verkehr_th_city/page_<n>.xml (reused on rerun; --refresh downloads again).
 

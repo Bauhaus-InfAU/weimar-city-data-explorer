@@ -2,18 +2,18 @@
 """
 merge_weimar_atkis_verkehr.py — regenerate the `weimar_atkis_*` GeoJSON layers
 from **every** manually-downloaded ATKIS "Verkehr" export, deduplicated by object
-identity (TASK_13 Part B).
+identity (Part B).
 
 Background
 ---------
-`tools/fetch_weimar_atkis_verkehr.py` (TASK_07) built one GeoJSON per
+`tools/fetch_weimar_atkis_verkehr.py` built one GeoJSON per
 `ObjektartText` from a *single* hand-downloaded WFS/GML file covering only the
 Weimar centre (~7 x 7.8 km). The user has since drawn several more rectangles in
 the same `OpenData Download Client` (theme ATKIS Verkehr) and dropped the extra
 `WFS_atkis_thema_ATKIS_VERKEHR_*.xml` files into `data/raw/atkis_verkehr_th/`.
 
 This script parses **all** of them together, so coverage grows toward the full
-AOI. It is otherwise identical to the TASK_07 parser:
+AOI. It is otherwise identical to the earlier parser:
 
 1. Stream every source XML, group members by `ObjektartText`.
 2. **Deduplicate by `eindeutigerObjektidentifikator`** (the ADV/AAA object id),
@@ -26,9 +26,9 @@ AOI. It is otherwise identical to the TASK_07 parser:
    intersects the boundary polygon; geometry left whole).
 5. Run every set through `tools/geojson_clean.py` (mandatory).
 6. Overwrite `web/layers/data/weimar_atkis_<objektart>.geojson`, one file per
-   `ObjektartText` — same names as TASK_07, now with wider coverage. No new
+   `ObjektartText` — same names as before, now with wider coverage. No new
    sidebar grouping here; `layers.json` already lists these layers.
-7. Extra QA step for TASK_13: after dedup, flag any two kept features in the same
+7. Extra QA step: after dedup, flag any two kept features in the same
    layer that have **different** ids but a byte-identical normalised geometry
    (direction-independent). Dedup-by-id cannot catch a real duplicate that was
    assigned two different ids in two exports; this surfaces that case for review
@@ -251,7 +251,7 @@ def main() -> int:
         gtypes = sorted({fe["geometry"]["type"] for fe in feats})
         kept, _ = clean_features(feats, label=objektart)
 
-        # TASK_13 QA: distinct id, identical geometry
+        # QA: distinct id, identical geometry
         by_geom: dict = {}
         for fe in kept:
             gk = _geom_key(fe["geometry"])
@@ -273,7 +273,7 @@ def main() -> int:
     for objektart, code, cnt, gtypes, fname in manifest:
         print(f"  {objektart:<28} {code:<7} {cnt:5d}  {'/'.join(gtypes):<20} {fname}")
 
-    print("\nTASK_13 overlap check (distinct id, identical geometry):")
+    print("\nOverlap check (distinct id, identical geometry):")
     if not overlap_report:
         print("  none — no geometry-identical feature pairs with different ids in any layer.")
     else:

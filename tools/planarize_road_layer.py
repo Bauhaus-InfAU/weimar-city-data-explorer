@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-planarize_road_layer.py — TASK_21: per-file topology cleanup for the three
+planarize_road_layer.py — per-file topology cleanup for the three
 ATKIS road layers, each file treated completely independently.
 
 Deliberately does NOT merge the three files together and does NOT compute
-connectivity/graph components — see TASK_21's task file for why (that's
-blocked on deciding which layers form which analysis network, likely
-TASK_18's job).
+connectivity/graph components — that is
+blocked on deciding which layers form which analysis network).
 
 Per file, in EPSG:25832 (metres):
 
@@ -232,7 +231,7 @@ def main() -> int:
     args = ap.parse_args()
 
     types = [args.only] if args.only else TYPES
-    print(f"=== TASK_21 — per-file planarize (endpoint snap {args.tolerance} m + unary_union) ===\n")
+    print(f"=== Per-file planarize (endpoint snap {args.tolerance} m + unary_union) ===\n")
     for slug in types:
         process_file(slug, args.tolerance)
     return 0

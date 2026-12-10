@@ -1,4 +1,4 @@
-"""TASK_26 Part B — OSM shop/office/amenity POIs -> per-building count (`poiCount`).
+"""OSM shop/office/amenity POIs -> per-building count (`poiCount`).
 
 Fetches POIs for the Weimar AOI via Overpass (raw copy: data/raw/osm/weimar_poi_osm.json),
 drops street furniture, counts points inside each footprint of

@@ -3,7 +3,7 @@
 fetch_weimar_roads.py — build a static GeoJSON of the classified road network
 (Klassifiziertes Straßennetz) for the Weimar AOI from its WFS.
 
-TASK_05 Part 3: looked for a WFS twin of th_road_network (INSPIREtn service,
+looked for a WFS twin of th_road_network (INSPIREtn service,
 TN.RoadTransportNetwork.RoadLink) — that INSPIRE service itself has **no** WFS
 (GetCapabilities on INSPIREtn/INSPIREtn_wfs both fail: "Unsupported/invalid
 service type" / "No service ... available"). Its sibling th_classified_roads
@@ -23,7 +23,7 @@ Attributes kept: name (e.g. "B 85"), klasse (A/B/L/K/G road class), nummer,
 laenge_m (segment length), abschnitt (Abschnitt/Ast section id). This is the
 **classified network only** (Autobahn/Bundes-/Landes-/Kreis-/Gemeindestraße) —
 motor-vehicle roads, so it carries NO carriageway-vs-footway/cycleway
-distinction; that need (TASK_05 Part 4) is left entirely to the OpenStreetMap
+distinction; that need is left entirely to the OpenStreetMap
 pedestrian layer, not this one.
 
 Only 51 features intersect the Weimar AOI (this is the classified skeleton,

@@ -1,6 +1,6 @@
-"""Re-extract the WEGA LoD2 buildings (b3dm) correctly — TASK 41.
+"""Re-extract the WEGA LoD2 buildings (b3dm) correctly.
 
-Why: the TASK 12 extraction read the glTF POSITION accessor as tightly packed float32, but the
+Why: the earlier extraction read the glTF POSITION accessor as tightly packed float32, but the
 WEGA tiles interleave POSITION+NORMAL (byteStride 24) and the CITY_MODEL node matrix is
 column-major followed by the glTF Y-up -> Z-up conversion. The old OBJ files were therefore
 skewed (no vertical walls). Verified here: after the fix ~60 % of all triangles are vertical walls.
@@ -160,7 +160,7 @@ def main():
     for ti, fp in enumerate(files):
         ids, out = parse_tile(fp)
         name = Path(fp).stem
-        lines = [f"# WEGA buildings, EPSG:25832, z = ellipsoidal height (TASK 41 re-extraction of {name}.b3dm)"]
+        lines = [f"# WEGA buildings, EPSG:25832, z = ellipsoidal height (re-extraction of {name}.b3dm)"]
         voff = 0
         flines = []
         for bi, parts in out.items():

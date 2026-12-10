@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-check_space_syntax33.py — TASK_33 regression tests (parts B, D, E) for the built weimar_ss_* files.
+check_space_syntax33.py regression tests (parts B, D, E) for the built weimar_ss_* files.
 
 Independent of the builder: reads only the written GeoJSONs plus the source layers.
 
@@ -11,7 +11,7 @@ Independent of the builder: reads only the written GeoJSONs plus the source laye
                        free ends closer than the preset's gap_tol in different components is a violation
   E buildings          no segment may overlap the footprints by > 1 m unless it is listed in
                        *_passages_review.geojson (a real archway)
-  plus the TASK_32 checks via check_space_syntax_roads.check()
+  plus the earlier checks via check_space_syntax_roads.check()
 
 Run:  python tools/check_space_syntax33.py [preset ...]        (default: all three, both networks)
       writes data/processed/space_syntax/check33_report.json

@@ -2,28 +2,28 @@
 """
 build_space_syntax_city.py — Space Syntax networks (car + pedestrian) for the WHOLE city of Weimar.
 
-Inside the Base border (the working plane) nothing is rebuilt: her hand-drawn TASK_35 networks
+Inside the Base border (the working plane) nothing is rebuilt: her hand-drawn networks
 (web/layers/data/weimar_ss_{car,pedestrian}_final.geojson) are copied coordinate-for-coordinate. Around them, out to
-the city boundary, the network is generated with the TASK_32/34 rules (imported from build_space_syntax_roads.py —
+the city boundary, the network is generated with the earlier rules (imported from build_space_syntax_roads.py —
 same graph cleaning, same car-reference logic for pedestrian) and stitched onto her lines at the Base border edge:
 
   1. Area. ring = city boundary minus the Base border quadrilateral — the SAME polygon prepare_ss_final.py clipped her
      drawing with (4 WGS84 corners -> UTM), so her edge ends and the generated edge ends lie on the same line.
   2. Car. ATKIS Strassenachse in the ring -> self-snap/node -> small compact roundabouts collapsed to one node (the
-     v2 rule, RING_MAX_LEN / RING_COMPACT) -> TASK_32 cleaning with CITY_PRESET -> islands -> simplification.
+     v2 rule, RING_MAX_LEN / RING_COMPACT) -> cleaning with CITY_PRESET -> islands -> simplification.
      Ends on the Base border edge are protected (no border-stub pruning), so every street reaching the centre keeps
      its stub for the seam.
   3. Seam. Each generated end on the Base border edge is matched one-to-one with her nearest edge end (same network,
      <= SEAM_TOL along the edge) and moved EXACTLY onto it (her WGS84 coordinate is written verbatim). Unmatched
      generated ends: a short dead stub (< spur_len) is dropped, a longer one stays and is reported; her unmatched
      ends are reported. Nothing of hers is moved.
-  4. Pedestrian. Same sources as TASK_34 (WegPfadSteig, Fahrwegachse, OSM footway/path/pedestrian/steps/cycleway),
+  4. Pedestrian. Same sources as (WegPfadSteig, Fahrwegachse, OSM footway/path/pedestrian/steps/cycleway),
      but outside the centre field and forest paths are dropped: a source line stays only if >= KEEP_SHARE of its
      length runs through built-up land (BUILTUP_BUFFER m around buildings) or a park-like area (OSM park, cemetery,
-     garden, ...). Then the TASK_34 pipeline against the generated car (snap ends <= CAR_SNAP_TOL, at-grade
+     garden, ...). Then the earlier pipeline against the generated car (snap ends <= CAR_SNAP_TOL, at-grade
      crossings noded, car-touch points protected), CITY_PRESET cleaning, seam stitching as for car (a pedestrian end
      with no pedestrian partner may join her car edge end instead). Every pedestrian vertex lying on a generated car
-     line is spliced into that car line too (TASK_35 convention: identical shared vertices, car not split).
+     line is spliced into that car line too (convention: identical shared vertices, car not split).
 
 Output (web/layers/data/): weimar_ss_car_city.geojson, weimar_ss_pedestrian_city.geojson (attribute `source` =
 manual | auto), ss_city_seam_review.geojson (seam points to look at in QGIS). Report: output/ss_city_report.json.
@@ -45,7 +45,7 @@ from shapely.ops import polygonize, transform, unary_union
 from shapely.strtree import STRtree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_space_syntax_roads as ss  # noqa: E402  (TASK_32/34 rules, reused unchanged)
+import build_space_syntax_roads as ss  # noqa: E402  (rules, reused unchanged)
 
 ROOT = ss.ROOT
 DATA = ss.DATA
@@ -145,7 +145,7 @@ def load_manual(network, quad):
 
 # --------------------------------------------------------------------------- car
 def collapse_roundabouts(g, st):
-    """v2 (TASK_32) car rule: a small compact face of the street graph (perimeter <= RING_MAX_LEN, 4piA/P^2 >=
+    """V2 car rule: a small compact face of the street graph (perimeter <= RING_MAX_LEN, 4piA/P^2 >=
     RING_COMPACT) is a roundabout -> its ring edges are deleted and its nodes merged into one node at the centroid."""
     geoms = {e: LineString(d["coords"]) for e, d in g.edges.items()}
     done = 0
@@ -1228,7 +1228,7 @@ def weld_to_car(car_feats, ped_feats, st, tol=0.01):
 
 
 def splice_into_car(car_feats, ped_feats, st):
-    """TASK_35 convention: every pedestrian vertex sitting on a generated car line becomes a vertex of that car
+    """Convention: every pedestrian vertex sitting on a generated car line becomes a vertex of that car
     line too (same coordinate), the car object is not split."""
     tree = STRtree([f["geom"] for f in car_feats])
     pts = set()

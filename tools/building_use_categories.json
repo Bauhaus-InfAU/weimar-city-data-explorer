@@ -1,5 +1,5 @@
 {
- "_readme": "TASK_39: ALKIS building function -> one of 18 Rhino categories. 'text' is what the data actually carries (usage = decoded German funktion text); 'code' is the same decision by ALKIS Gebaeudefunktion code (web/layers/gebaeudefunktion.json). Edit freely, then run: python tools/bake_building_use.py. Empty usage -> Other (reason 'empty'); text missing here -> Other (reason 'unmapped').",
+ "_readme": "ALKIS building function -> one of 18 Rhino categories. 'text' is what the data actually carries (usage = decoded German funktion text); 'code' is the same decision by ALKIS Gebaeudefunktion code (web/layers/gebaeudefunktion.json). Edit freely, then run: python tools/bake_building_use.py. Empty usage -> Other (reason 'empty'); text missing here -> Other (reason 'unmapped').",
  "categories": [
   "Residential",
   "Mixed",

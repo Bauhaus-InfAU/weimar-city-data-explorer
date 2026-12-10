@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""TASK_31/32: before/after pictures for two places -> output/task32_<place>_<preset>.png
-left = v1 (TASK_31) network, right = v2 (TASK_32) network + segments removed by the rules in red."""
+"""Before/after pictures for two places -> output/task32_<place>_<preset>.png
+left = v1 network, right = v2 network + segments removed by the rules in red."""
 import json, sys
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg")
@@ -22,7 +22,7 @@ def main(preset="medium"):
             v1 = load(ROOT / f"data/processed/space_syntax_v1_task31/weimar_ss_{net}_{preset}.geojson")
             v2 = load(ROOT / f"web/layers/data/weimar_ss_{net}_{preset}.geojson")
             rem = load(ROOT / f"web/layers/data/weimar_ss_{net}_{preset}_removed.geojson")
-            for c, (lines, lab) in enumerate(((v1, "v1 (TASK_31)"), (v2, "v2 (TASK_32)"))):
+            for c, (lines, lab) in enumerate(((v1, "v1"), (v2, "v2"))):
                 ax = axes[r][c]
                 for b in bld:
                     if b.intersects(win):
@@ -41,7 +41,7 @@ def main(preset="medium"):
                 ax.scatter([p[0] for p in nx_], [p[1] for p in nx_], s=12, color="#222", zorder=5)
                 ax.set_xlim(x - half, x + half); ax.set_ylim(y - half, y + half); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
                 ax.set_title(f"{net} {preset}: {lab}" + (" — removed segments in red" if c == 1 else "") + f" — {len(nx_)} nodes in view")
-        fig.suptitle(f"TASK 32 — {title}  (black = nodes, grey = footprints)")
+        fig.suptitle(f"{title}  (black = nodes, grey = footprints)")
         fig.tight_layout(); out = ROOT / "output" / f"task32_{pl}_{preset}.png"; fig.savefig(out, dpi=70); print(out)
 if __name__ == "__main__":
     main(*sys.argv[1:])

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-merge_manual_center_roads.py — TASK_19: fold the user's manually-digitised
+merge_manual_center_roads.py — fold the user's manually-digitised
 centre-city road additions (drawn in QGIS) into the full-city ATKIS road
 layers, without duplicating anything.
 
@@ -14,7 +14,7 @@ geometry. The edited files live in `New roads/` and contain a mix of:
     `eindeutigerObjektidentifikator` as the full-city layer), and
   - brand-new hand-drawn lines (id is null/empty — never existed in ATKIS).
 
-Merge rule (TASK_19), per layer:
+Merge rule, per layer:
   1. Start from the current full-city `web/layers/data/weimar_atkis_<type>.geojson`.
   2. Any full-city feature whose id also appears in `New roads/...` is
      DROPPED (the New roads version replaces it — the user's edit wins even
@@ -113,7 +113,7 @@ def overlap_qa(label: str, features: list[dict]) -> bool:
         print("     geometry-key scan: clean, no exact duplicates")
 
     # 2) Hausdorff near-duplicate scan (EPSG:25832 meters, pair dist < 0.5 m,
-    #    symmetric Hausdorff < 1.0 m — same thresholds as TASK_14's QA)
+    #    symmetric Hausdorff < 1.0 m — same thresholds as the earlier QA)
     geoms_m = [_to25832(shape(fe["geometry"])) for fe in features]
     tree = STRtree(geoms_m)
     flagged = []

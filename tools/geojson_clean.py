@@ -32,8 +32,8 @@ explicit self-touch check, but it did not catch every case. This version delegat
 
 **Every polygon GeoJSON built from Shapefile / CityGML / WFS MUST be passed
 through `clean_features()` before it is written to disk** — a mandatory step in
-the conversion pattern for any new polygon layer (Tier 3 onward, TASK_02
-Part B, future work), not just the files it was first written for.
+the conversion pattern for any new polygon layer (Tier 3 onward,
+future work), not just the files it was first written for.
 
 Contract for the repaired geometry
 ----------------------------------

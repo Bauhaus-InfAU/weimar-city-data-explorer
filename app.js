@@ -7,10 +7,10 @@
  *   3. Transport                   — viewport "transport"      — MapLibre
  *   4. Blue-green Infrastructure   — viewport "blue_green"     — MapLibre
  *
- * All four blocks are built by createMapLibreBlock (final architecture — TASK_15
+ * All four blocks are built by createMapLibreBlock (final architecture:
  * moved Weimar Model off CesiumJS; the WEGA real-roof path was retired as not
  * worth its cost, real roof geometry for Grasshopper stays in
- * data/processed/wega_buildings_obj/ from TASK_12). They share the same DOM
+ * data/processed/wega_buildings_obj/). They share the same DOM
  * chrome (buildBlockChrome), sidebar renderer (renderSidebar) and metadata strip
  * (renderMetadataPanel). The layer manifest is loaded once; each block filters it
  * by the `viewports` field. The deck.gl `type: "3dtiles"` path in this file is
@@ -33,11 +33,11 @@ const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 // CartoDB Positron — free, no API key/registration/rate-limit-token needed
 // (unlike Esri Light Gray Canvas). a/b/c/d round-robin subdomains, standard
 // (non-retina) 256px tiles. Used as the Computational Design viewport's base
-// map (TASK_05 Part 5) instead of the plain OSM raster the other viewports use.
+// map instead of the plain OSM raster the other viewports use.
 // The legacy raster tile endpoint (basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png,
 // under any of its aliases — cartodb-basemaps-*.global.ssl.fastly.net included)
 // now serves an "API KEY REQUIRED" watermark placeholder instead of map tiles —
-// CARTO gated it behind an account at some point after DATA.md/TASK_05 were
+// CARTO gated it behind an account at some point after the data sources were
 // written; confirmed by fetching a real 256px PNG back with HTTP 200 (so it's
 // not a network/CORS failure, just a watermarked image). Its **vector** style
 // is still open, unauthenticated, CORS-enabled (checked: style.json, the
@@ -90,7 +90,7 @@ function h(tag, className, attrs) {
 
 
 // ---------------------------------------------------------------------------
-// Building click info (TASK 26) — live ALKIS WMS GetFeatureInfo
+// Building click info — live ALKIS WMS GetFeatureInfo
 // ---------------------------------------------------------------------------
 // Clicking a building (weimar_buildings_extrude) shows buildingId + height at once;
 // then one GetFeatureInfo against ALKISKOMPAKT `alkis_geb` adds usage
@@ -167,7 +167,7 @@ function showBuildingPopup(map, e, f) {
   const oe = e.originalEvent;
   if (oe) { if (oe._buildingPopupShown) return; oe._buildingPopupShown = true; }
   const p = f.properties;
-  // TASK 30: the "Building footprints" layer carries area + areaSource baked in; popup order
+  // the "Building footprints" layer carries area + areaSource baked in; popup order
   // usage, height, floors, area, buildingId, no live fallback (everything is in the file).
   const isFootprint = p.area != null && p.area !== "";
   const base = {};
@@ -190,10 +190,10 @@ function showBuildingPopup(map, e, f) {
     if (p.roofType) base["roof type"] = p.roofType;
     if (String(p.atticFloorLikely) === "true") base["height incl. attic floor (m)"] = p.heightWithAttic;
   }
-  // TASK 28: usage / floors are baked into the GeoJSON (ALKIS WFS). The live
+  // usage / floors are baked into the GeoJSON (ALKIS WFS). The live
   // GetFeatureInfo below is only a fallback for buildings that have no baked value.
   if (f.properties.usage) base.usage = f.properties.usage;
-  if (f.properties.useCategory) base.useCategory = f.properties.useCategory;   // TASK 39
+  if (f.properties.useCategory) base.useCategory = f.properties.useCategory;
   if (f.properties.floors) base["floors (above ground)"] = f.properties.floors;
   // OSM shop/office/amenity points inside the footprint (precomputed, only when > 0; community data)
   if (Number(f.properties.poiCount) > 0) base["objects inside (OSM)"] = f.properties.poiCount;
@@ -220,7 +220,7 @@ async function loadManifest() {
   manifest = await res.json();
 }
 
-// TASK 39: colour-by-category. manifest.useCategories = [{name, color}] is the single palette for the
+// colour-by-category. manifest.useCategories = [{name, color}] is the single palette for the
 // map fill, the legend and the Rhino layer colours.
 function paletteOf(config) {
   return manifest[(config.colorBy && config.colorBy.palette) || "useCategories"] || [];
@@ -296,7 +296,7 @@ function renderLegend(legendEl, viewport, on) {
 }
 
 // ---------------------------------------------------------------------------
-// Base border (TASK 16) — one fixed reference rectangle, shared by all viewports
+// Base border — one fixed reference rectangle, shared by all viewports
 // ---------------------------------------------------------------------------
 // The standard export area for the whole team. It is a static file the user
 // draws once: web/layers/base_border.json — two opposite corners
@@ -417,7 +417,7 @@ function layerById(id) {
 /** Initial visibility of a layer in a given viewport. `visible` is one shared
  *  boolean across every viewport a layer appears in; an optional
  *  `visibleViewports` array overrides it per-viewport (a layer off elsewhere but
- *  on by default here, e.g. Buildings 3D in Weimar Model — TASK_15). */
+ *  on by default here, e.g. Buildings 3D in Weimar Model). */
 function layerVisibleInViewport(layer, viewport) {
   if (Array.isArray(layer.visibleViewports)) return layer.visibleViewports.includes(viewport);
   return !!layer.visible;
@@ -431,7 +431,7 @@ function sidebarGroupsForViewport(viewport) {
 }
 
 /** Real DGM elevation as a MapLibre `raster-dem` source (Terrarium PNG tiles,
- *  built by tools/build_dgm_terrain.py). TASK 10 — Blue-green only for now. */
+ *  built by tools/build_dgm_terrain.py). Blue-green only for now. */
 function terrainDemAllowed(viewport) {
   const t = manifest.terrainDem;
   if (!t || !t.url) return false;
@@ -517,7 +517,7 @@ function buildBlockChrome(mount, { title, subtitle, hostClass, withExport, expor
     // Curved export area: click the vertices, close on the first point / double-click / Enter.
     selectPolyBtn = h("button", "btn-select-area", { type: "button", disabled: true, hidden: true });
     selectPolyBtn.textContent = "Select area (curve)";
-    // TASK 16 — same export path as "Select area", but the clip rectangle is the
+    // same export path as "Select area", but the clip rectangle is the
     // fixed team-wide Base border (web/layers/base_border.json), not a drag.
     baseBorderBtn = h("button", "btn-base-border", { type: "button", disabled: true, hidden: true });
     baseBorderBtn.textContent = "Base border";
@@ -529,7 +529,7 @@ function buildBlockChrome(mount, { title, subtitle, hostClass, withExport, expor
     baseBorderCurveBtn.textContent = "Base border (curve)";
     exportRunBtn = h("button", "btn-export-run", { type: "button", disabled: true, hidden: true });
     exportRunBtn.textContent = "Export";
-    // TASK 28 — export format: GeoJSON (zip, default) or 3DM (Rhino, built in the browser).
+    // export format: GeoJSON (zip, default) or 3DM (Rhino, built in the browser).
     formatRow = h("div", "export-format", { hidden: true });
     formatSel = h("select", "export-format-sel", { title: "Export format" });
     for (const [v, t] of [["geojson", "GeoJSON (zip)"], ["3dm", "3DM (Rhino, zip)"], ["svg", "SVG (2D plan, zip)"]]) {
@@ -621,7 +621,7 @@ function buildBlockChrome(mount, { title, subtitle, hostClass, withExport, expor
   viewControls.append(viewSwitch, terrainBtn);
 
   const attributionEl = h("footer", "attribution");
-  const legendEl = h("div", "use-legend", { hidden: true });   // TASK 39: colour-by-category legend
+  const legendEl = h("div", "use-legend", { hidden: true });   // colour-by-category legend
 
   const annotBtn = h("button", "btn-annot", { type: "button" });
   annotBtn.textContent = "Show legend";
@@ -904,10 +904,10 @@ function attributionHtml(viewport, engineCredit, baseAttribution = BASE_ATTRIBUT
 }
 
 // ===========================================================================
-// Layer export (TASK 09) — checkbox selection + area rectangle + zip
+// Layer export — checkbox selection + area rectangle + zip
 // ===========================================================================
 //
-// Replaces the Cesium-era area-select design (old TASK 03): the drawing engine
+// Replaces the Cesium-era area-select design: the drawing engine
 // is MapLibre, and the layers that go into the package come from an independent
 // set of checkboxes, NOT from what is currently visible (👁).
 //
@@ -922,7 +922,7 @@ function attributionHtml(viewport, engineCredit, baseAttribution = BASE_ATTRIBUT
 //     shown but disabled
 //
 // createExportController() is engine-agnostic glue wired by createMapLibreBlock()
-// for every viewport (all four are MapLibre since TASK_15).
+// for every viewport (all four are MapLibre).
 
 const _emptyFC = () => ({ type: "FeatureCollection", features: [] });
 
@@ -1174,7 +1174,7 @@ async function buildExportZip(viewport, groups, selection, opts = {}) {
     attrib.push("");
   }
 
-  // TASK 16 — when the export area IS the team-wide Base border, ship the
+  // when the export area IS the team-wide Base border, ship the
   // rectangle itself as its own GeoJSON layer (a single Polygon feature), so the
   // exported package carries the reference frame it was clipped to.
   if (includeBaseBorder) {
@@ -1216,7 +1216,7 @@ async function buildExportZip(viewport, groups, selection, opts = {}) {
 }
 
 // ===========================================================================
-// 3DM export (TASK 28, geometry reworked in TASK 29) — Rhino file built in the
+// 3DM export — Rhino file built in the
 // browser with rhino3dm.js (WASM)
 // ===========================================================================
 //
@@ -1240,7 +1240,7 @@ const EXPORT_3DM_WARN_OBJECTS = 15000;
 // table") or aborts once a document passes ~150 MB (works at 141 MB, broken at ~200 MB — tested in Node).
 // Bigger exports are split into several .3dm files of at most this estimated size each.
 const EXPORT_3DM_PART_BYTES = 100 * 1048576;
-// Measured in TASK 29 (headless Edge, default Base border): file bytes and build ms per object.
+// Measured (headless Edge, default Base border): file bytes and build ms per object.
 const EXPORT_3DM_EST = {
   // bytes measured on a real 76 734-object export (Extrusion ≈ 1.6 KB, planar Brep: parcel ≈ 9 KB, footprint ≈ 5.6 KB)
   building: { bytes: 1700, ms: 1.5 }, parcel: { bytes: 9000, ms: 1.5 }, footprint: { bytes: 5600, ms: 1.5 },
@@ -1460,13 +1460,13 @@ function _objectCount(g) {
   }
 }
 
-// TASK 35: Space Syntax layers are her hand-drawn networks, clipped to Base border (city centre only) —
-// no export buffer any more (TASK_32's 2 km edge-effect buffer is gone; the export area for these groups
+// Space Syntax layers are her hand-drawn networks, clipped to Base border (city centre only) —
+// no export buffer any more (the earlier 2 km edge-effect buffer is gone; the export area for these groups
 // is just the Base border/selection rectangle, same as every other group).
 // City-wide variants (weimar_ss_*_city) export the same way: curves, z = 0, their own Rhino layer.
-function _isSsLayer(layer) { return /^weimar_ss_(car|pedestrian|park)(_city2?)?$/.test(layer.id); }   // TASK 31 (+ park paths)
+function _isSsLayer(layer) { return /^weimar_ss_(car|pedestrian|park)(_city2?)?$/.test(layer.id); }   // + park paths
 function _isFootprintLayer(layer) { return layer.id === "weimar_building_footprints" || layer.id === "weimar_building_use_footprints"; }
-// TASK 39: "Building use" layers — same geometry as footprints / 3D buildings, split by useCategory
+// "Building use" layers — same geometry as footprints / 3D buildings, split by useCategory
 // into child Rhino layers under one parent layer (layer.rhinoLayer).
 function _isUseLayer(layer) { return !!(layer.colorBy && layer.colorBy.property === "useCategory" && layer.rhinoLayer); }
 function _isBuildingLayer(layer) {
@@ -1596,13 +1596,13 @@ async function build3dmExport(viewport, groups, selection, opts = {}) {
     }
     const objEst = breakdown[gi].objects ? groupEst / breakdown[gi].objects : 0;
     const ssMeta = layerMetas.find((m) => _isSsLayer(m.layer));
-    const isS = !!ssMeta;                                              // TASK 31: Space Syntax networks
+    const isS = !!ssMeta;                                              // Space Syntax networks
     const useMeta = layerMetas.find((m) => _isUseLayer(m.layer));
-    const isU = !!useMeta;                                             // TASK 39: split by useCategory
+    const isU = !!useMeta;                                             // split by useCategory
     const cntMetas = layerMetas.filter((m) => _isCountingLayer(m.layer));
     const isC = cntMetas.length > 0;
     const layName = uniqueName(isS ? (ssMeta.layer.rhinoLayer || group.name) : isU ? useMeta.layer.rhinoLayer : isC ? cntMetas[0].layer.rhinoLayer : group.name);
-    const isF = layerMetas.some((m) => _isFootprintLayer(m.layer));   // TASK 30: flat, z=0, named by buildingId
+    const isF = layerMetas.some((m) => _isFootprintLayer(m.layer));   // flat, z=0, named by buildingId
     const isB = !isF && layerMetas.some((m) => _isBuildingLayer(m.layer));
     const isP = layerMetas.some((m) => _isParcelLayer(m.layer));
     const isA = layerMetas.some((m) => _isBoundaryLayer(m.layer));
@@ -2311,7 +2311,7 @@ function createExportController({ map, viewport, ui }) {
   if (ui.selectPolyBtn)
     ui.selectPolyBtn.addEventListener("click", beginDrawPolygon);
 
-  // TASK 16 — "Base border": use the fixed team-wide rectangle
+  // "Base border": use the fixed team-wide rectangle
   // (web/layers/base_border.json) as the export selection. Nothing else about the
   // export flow changes — same fetch → clip → zip as "Select area".
   const useBorder = (btn, getSel, label) => {
@@ -2757,7 +2757,7 @@ function createMapLibreBlock(mount, opts) {
         if (!f) return;
         if (f.properties && f.properties.buildingId) return showBuildingPopup(map, e, f);
         if (config.gateCard && map.__showGateCard) return map.__showGateCard(f.properties.gate);   // counting gate -> card on the right
-        // optional manifest `popupFields` (TASK 31): show only these properties, in this order
+        // optional manifest `popupFields`: show only these properties, in this order
         const props = Array.isArray(config.popupFields)
           ? Object.fromEntries(config.popupFields.map((k) => [k, f.properties[k]])) : f.properties;
         new maplibregl.Popup({ maxWidth: "340px" })
@@ -2953,7 +2953,7 @@ function createMapLibreBlock(mount, opts) {
     });
   });
 
-  // --- real DGM terrain (raster-dem) — TASK 10, only where tagged in layers.json ---
+  // --- real DGM terrain (raster-dem), only where tagged in layers.json ---
   function wireDemTerrain() {
     const cfg = manifest.terrainDem;
     const SRC = "weimar_dgm";
@@ -3086,7 +3086,7 @@ function createMapLibreBlock(mount, opts) {
     if (exporter) exporter.refresh();
     ui.attributionEl.innerHTML = attributionHtml(viewport, "MapLibre GL", baseAttribution);
 
-    // Base border (TASK 16) — dashed-blue reference rectangle on top of the data
+    // Base border — dashed-blue reference rectangle on top of the data
     // layers, from web/layers/base_border.json (same on every map).
     if (!opts.noBaseBorder && (viewport === "computational" || viewport === "space_syntax")) wireBaseBorderOverlay();
   });
@@ -3141,7 +3141,7 @@ async function boot() {
     mount.hidden = false; mount.innerHTML = "<p id=\"boot-msg\">Failed to load layers.json — see console.</p>";
     return;
   }
-  // Team-wide Base border (TASK 16) — before the blocks so their overlays paint
+  // Team-wide Base border — before the blocks so their overlays paint
   // the rectangle on first render, never an empty state.
   await loadBaseBorder();
 

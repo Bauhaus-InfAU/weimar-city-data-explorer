@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-fetch_alkis_wfs_attrs.py — download ALKIS attributes for Weimar (TASK_28 part B).
+fetch_alkis_wfs_attrs.py — download ALKIS attributes for Weimar (part B).
 
 Source: GDI-Th WFS 2.0 "adv_alkis_v2_wfs" (ALKIS simplified, AdV 2.0)
   https://www.geoproxy.geoportal-th.de/geoproxy/services/adv_alkis_v2_wfs

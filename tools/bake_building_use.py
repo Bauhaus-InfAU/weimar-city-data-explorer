@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-bake_building_use.py — TASK_39: writes `useCategory` into the building GeoJSON files.
+bake_building_use.py — writes `useCategory` into the building GeoJSON files.
 
 Reads tools/building_use_categories.json (usage text / ALKIS code -> one of 18 categories) and sets
 properties.useCategory on every feature of
-  web/layers/data/weimar_building_footprints.geojson   (flat footprints, TASK_30)
+  web/layers/data/weimar_building_footprints.geojson   (flat footprints)
   web/layers/data/weimar_buildings_footprint_height.geojson   (3D buildings source)
 Empty usage -> "Other" (counted as `empty`); usage not in the table -> "Other" (counted as `unmapped`).
 Idempotent; rerun after editing the mapping table.  Usage: python tools/bake_building_use.py

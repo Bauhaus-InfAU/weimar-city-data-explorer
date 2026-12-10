@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-check_ss_car_reference.py — TASK_34 part 3: does pedestrian actually match the fixed car reference?
+check_ss_car_reference.py part 3: does pedestrian actually match the fixed car reference?
 
 Independent of the builder (reads only the written GeoJSONs). For a given preset (default: all three):
 
@@ -9,7 +9,7 @@ Independent of the builder (reads only the written GeoJSONs). For a given preset
      if any, their EPSG:25832 coordinates are printed (these are the ones to check by hand)
   3. union (car UNCHANGED as read from its file, ∪ pedestrian): crossings without a shared node (excluding
      bridge/tunnel unlink pairs), and the number of connected components of the union graph
-  4. also runs the TASK_31/32 topology checks (check_space_syntax_roads.check) on the pedestrian file alone,
+  4. also runs the earlier topology checks (check_space_syntax_roads.check) on the pedestrian file alone,
      for continuity with the existing report
 
 Writes `weimar_ss_union_check.geojson` (car + pedestrian together, `network` property tells them apart) into
@@ -98,7 +98,7 @@ def check_preset(preset, car):
             if pts is None:
                 bad.append(dict(i=i, j=j, kind="overlap")); continue
             # "noded" = at least one of the two lines has an actual VERTEX there (any point in its coordinate
-            # list, not just an endpoint) — car itself never gets a vertex added by design (TASK_34), so a
+            # list, not just an endpoint) — car itself never gets a vertex added by design, so a
             # pedestrian-vs-car crossing is only "noded" via a pedestrian vertex, which node_at_car_crossings /
             # insert_final_car_crossings are meant to guarantee.
             va = list(a.coords); vb = list(b.coords)
@@ -138,7 +138,7 @@ def check_preset(preset, car):
                     break
     union_components = nx.number_connected_components(G)
 
-    # 4: TASK_31/32 topology check on pedestrian alone
+    # 4: topology check on pedestrian alone
     topo = topology_check(ped_path, MIN_SEG.get(preset, 15), work_boundary())
 
     result = dict(

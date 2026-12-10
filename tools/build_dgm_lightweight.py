@@ -1,4 +1,4 @@
-"""TASK_22 — lightweight DEM for Rhino: block-mean resample of the 1 m DGM.
+"""Lightweight DEM for Rhino: block-mean resample of the 1 m DGM.
 NODATA (-9999) is excluded from block means; a block is NODATA only if fully empty."""
 import sys
 from pathlib import Path

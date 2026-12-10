@@ -1,4 +1,4 @@
-"""TASK 42 — OSM-derived thematic layers for the Weimar city area (Overpass), clipped to the city boundary.
+"""OSM-derived thematic layers for the Weimar city area (Overpass), clipped to the city boundary.
 
 Output (web/layers/data/, GeoJSON EPSG:4326, licence ODbL — © OpenStreetMap contributors):
   osm_bike_parking, osm_parking_points, osm_parking_areas, osm_parking_buildings,

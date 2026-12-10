@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 fetch_weimar_atkis_verkehr.py — split the *native* ATKIS "Verkehr" object
-catalogue into one GeoJSON layer per object type (TASK_07).
+catalogue into one GeoJSON layer per object type.
 
 Source
 ------
@@ -15,7 +15,7 @@ harmonisation that `tools/fetch_weimar_roads_atkis.py` / `weimar_roads` use.
 
 Unlike the INSPIRE road feed, every feature here carries `ObjektartText`, which
 is a genuine *object-type* split (street axis vs. path vs. field-track vs.
-railway vs. structure), not a single significance ranking. TASK_06/06b proved
+railway vs. structure), not a single significance ranking. Earlier checks proved
 the INSPIRE feed cannot be split by attribute; this feed can, natively.
 
 What this script does

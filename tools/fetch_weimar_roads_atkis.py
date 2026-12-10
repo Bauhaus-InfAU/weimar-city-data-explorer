@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 fetch_weimar_roads_atkis.py — build the real Weimar street network from the
-INSPIRE TH "Verkehrsnetze ATKIS Basis-DLM" ATOM feed (TASK_05b correction).
+INSPIRE TH "Verkehrsnetze ATKIS Basis-DLM" ATOM feed (correction).
 
-TASK_05 Part 3 originally concluded "no WFS exists for the road network" —
+An earlier check concluded "no WFS exists for the road network" —
 that was wrong, just the wrong service name was tried. The correct source
-(found and given in TASK_05b):
+(found later):
 
   service feed : https://www.geoproxy.geoportal-th.de/inspire-dl/atom/Service/Service_52cd670c-aa20-4f6c-80cb-6fb14df8ae67.xml
   dataset feed : http://www.geoproxy.geoportal-th.de/inspire-dl/atom/DataSet/DataSet_e98cb550-e246-4b9b-8a29-49029a51f5cc.xml

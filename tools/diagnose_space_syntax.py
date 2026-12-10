@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-diagnose_space_syntax.py — TASK_33 part A: why the TASK_32 pedestrian network is bad.
+diagnose_space_syntax.py part A: why the earlier pedestrian network is bad.
 
 Read-only. Compares the source network (data/processed/space_syntax_v1_task31/raw_pedestrian.geojson — the
-TASK_31/32 source, snapped + noded, nothing removed) with a built preset and answers, with numbers:
+the source, snapped + noded, nothing removed) with a built preset and answers, with numbers:
 
-  1 plaza diagonals    segments that come from the TASK_31 "Plaza -> star of entry lines" step
+  1 plaza diagonals    segments that come from the "Plaza -> star of entry lines" step
                        (srcClass AX_Platz:star): how many, how many run inside a plaza, how many cross each
                        other away from their endpoints, and which real lines the star replaced
   2 lost main routes   per protected street (ss_protected.py): length in the source vs in the built network,
@@ -15,7 +15,7 @@ TASK_31/32 source, snapped + noded, nothing removed) with a built preset and ans
   4 new gaps           free-end pairs within 8 m that sit in different components
 
 Run:  python tools/diagnose_space_syntax.py [preset] [dir]
-      default: medium, data/processed/space_syntax_v1_task31 (the TASK_32 v2 files)
+      default: medium, data/processed/space_syntax_v1_task31 (the v2 files)
       writes output/task33_diagnosis.json
 """
 import json, sys

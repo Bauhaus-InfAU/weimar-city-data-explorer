@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-import_space_syntax_edited.py — TASK_34 part 4: bring hand-edited car/pedestrian networks back into the platform.
+import_space_syntax_edited.py part 4: bring hand-edited car/pedestrian networks back into the platform.
 
 After editing `output/qgis/weimar_ss_car.gpkg` / `weimar_ss_pedestrian.gpkg` (layer "network") in QGIS and
 exporting each edited layer back to GeoJSON (any CRS — this script reprojects), run:
@@ -14,7 +14,7 @@ What it does, in order:
   3. reprojects to WGS84 (the platform's storage CRS, like every other web/layers/data file)
   4. topology check: crossings without a shared node (within each network, and across the pair — a place where
      the edited pedestrian network crosses car without a node), duplicate/overlapping geometry, self-loops
-  5. TASK_34 part 3 check: every pedestrian end within CAR_SNAP_TOL (8 m) of car must sit exactly (<= 0.01 m) on
+  5. check: every pedestrian end within CAR_SNAP_TOL (8 m) of car must sit exactly (<= 0.01 m) on
      a car line — this is what stays true only if edits keep the join; a violation is reported with coordinates,
      not silently fixed (editing intent is the user's, not this script's)
   6. writes `web/layers/data/weimar_ss_car_final.geojson` / `weimar_ss_pedestrian_final.geojson`
@@ -22,7 +22,7 @@ What it does, in order:
      layers' `url` is switched to the `_final` files (the preset files stay on disk, untouched, in case you
      want to compare or revert — rerun with `--presets` to switch back)
   8. runs a 3DM export smoke test (rhino3dm.js is a browser/Node library, not reachable from plain Python here —
-     see the printed instructions for the Node-based check, the same one used in TASK_28-33)
+     see the printed instructions for the Node-based check, the same one used before)
 
 Nothing here silently drops a topology problem: every failure is printed with EPSG:25832 coordinates and the
 import stops (files are NOT written) unless you pass --force, which writes anyway and prints a warning list.
@@ -30,7 +30,7 @@ import stops (files are NOT written) unless you pass --force, which writes anywa
 `ssId` is never invented for features that already carry one; the field is required to reconnect the "Removed"
 review layers and data/manual/space_syntax_overrides.json to what you kept. A NEW segment you drew needs no
 ssId (or any placeholder) — one is assigned here, derived from its own geometry
-(`ss_rules33.stable_ss_id`-equivalent: not imported to avoid pulling in TASK_33 machinery — reimplemented
+(`ss_rules33.stable_ss_id`-equivalent: not imported to avoid pulling in extra machinery — reimplemented
 inline, see `_stable_id`).
 """
 import argparse, hashlib, json, math, sys
@@ -247,7 +247,7 @@ def main():
 
     print("\n3DM export smoke test — this needs the browser/Node rhino3dm.js stack, not plain Python. Run:")
     print("  (open the platform, use the export toolbar on Computational Design with the two SS layers checked,")
-    print("   format = 3DM) or reuse the Node test pattern from TASK_28 (`build3dmExport` + `File3dm.fromByteArray`")
+    print("   format = 3DM) or reuse the Node test pattern (`build3dmExport` + `File3dm.fromByteArray`")
     print("   read-back) — check object count == feature count for both layers, only curve types, layers")
     print("   'SS Car' / 'SS Pedestrian'.")
 

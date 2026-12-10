@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-build_space_syntax_roads.py — TASK_34: pedestrian Space Syntax network, built against a FIXED car reference.
+build_space_syntax_roads.py — pedestrian Space Syntax network, built against a FIXED car reference.
 
-Supersedes TASK_33 (v3, per-network protected lists / building-avoidance / redundancy thinning — all of that
-is reverted, see DATA_LOG.md "TASK 34" for why). Car is **not rebuilt here**: the platform's
-`web/layers/data/weimar_ss_car_*.geojson` files are the TASK_32 (v2) output, copied byte-identical from
-`data/processed/space_syntax_v2_task32/` — verified by checksum in the TASK_34 report. This script only
+Supersedes the earlier version (v3, per-network protected lists / building-avoidance / redundancy thinning — all of that
+is reverted, see DATA_LOG.md for why). Car is **not rebuilt here**: the platform's
+`web/layers/data/weimar_ss_car_*.geojson` files are the earlier (v2) output, copied byte-identical from
+`data/processed/space_syntax_v2_task32/` — verified by checksum report. This script only
 produces the pedestrian network, and it treats car as read-only reference geometry: car gets no new nodes, no
 edits, nothing written back to it.
 
-Why pedestrian must be rebuilt: TASK_32's pedestrian preset had `PEDESTRIAN_ADD_STREETS = True`, i.e. it
+Why pedestrian must be rebuilt: the earlier pedestrian preset had `PEDESTRIAN_ADD_STREETS = True`, i.e. it
 re-derived the car streets a second time, independently, inside the pedestrian pipeline — the same physical
 street ended up as two slightly different lines (different simplification, different node positions), so car
 and pedestrian never lined up and "the same street" had two names, two geometries, two `ssId`s. Fixed here:
@@ -20,20 +20,19 @@ and pedestrian never lined up and "the same street" had two names, two geometrie
     a car vertex if one is within `CAR_NODE_TOL` (3 m), else onto the nearest point of the car line); every
     at-grade crossing of a pedestrian line with a car line gets a vertex in the PEDESTRIAN line at that exact
     coordinate (car stays untouched) — bridge/tunnel pairs are excluded (unlinks), as before.
-  * the two TASK_33-diagnosed v2 bugs in plaza handling are fixed (not a preference, an actual bug): plazas no
+  * the two diagnosed v2 bugs in plaza handling are fixed (not a preference, an actual bug): plazas no
     longer get an invented "star of diagonals" between entries, and a real source line lying entirely inside a
     plaza is no longer silently deleted.
   * connectivity / the island rule are evaluated on car (fixed) UNION pedestrian (built) — a pedestrian branch
     that only reaches the network through car is not an island.
 
 Everything else (parameter set, graph-cleaning rules: spur pruning, lollipop/turnaround removal, duplicate and
-near-parallel merging, node clustering, short-edge contraction, Douglas-Peucker + straightening) is the TASK_32
-pipeline, byte-for-byte the same code — nothing from TASK_33 (protected lists, building-avoidance, redundancy /
+near-parallel merging, node clustering, short-edge contraction, Douglas-Peucker + straightening) is the earlier pipeline, byte-for-byte the same code — nothing (protected lists, building-avoidance, redundancy /
 importance thinning) is included.
 
 Run:  python tools/build_space_syntax_roads.py [light|medium|strong ...]     (pedestrian only; default: all three)
-      python tools/check_space_syntax_roads.py                              (topology, unchanged from TASK_32)
-      python tools/check_ss_car_reference.py                                (TASK_34 part 3: car/pedestrian match)
+      python tools/check_space_syntax_roads.py                              (topology, unchanged)
+      python tools/check_ss_car_reference.py                                (part 3: car/pedestrian match)
 """
 import json, math, sys, statistics
 from collections import defaultdict, Counter
@@ -53,18 +52,18 @@ from geojson_clean import clean_features  # noqa: E402
 DATA = ROOT / "web" / "layers" / "data"
 PROC = ROOT / "data" / "processed" / "space_syntax"
 BORDER = ROOT / "web" / "layers" / "base_border.json"
-CAR_REFERENCE = DATA / "weimar_ss_car_strong.geojson"   # v2 (TASK_32), unchanged — read-only reference
+CAR_REFERENCE = DATA / "weimar_ss_car_strong.geojson"   # v2, unchanged — read-only reference
 
 BUFFER_M = 2000.0                 # working area = Base border + this buffer (edge effect)
-PEDESTRIAN_ADD_STREETS = False     # TASK_34: car streets are never duplicated into pedestrian (was True in v2)
+PEDESTRIAN_ADD_STREETS = False     # car streets are never duplicated into pedestrian (was True in v2)
 PLAZA_MIN_AREA = 400.0
-SNAP_TOL = 1.5                    # pedestrian-to-pedestrian self-snap (unchanged from TASK_31/32)
-CAR_SNAP_TOL = 8.0                # TASK_34 part 2: pedestrian end -> car line, within this
+SNAP_TOL = 1.5                    # pedestrian-to-pedestrian self-snap (unchanged)
+CAR_SNAP_TOL = 8.0                # pedestrian end -> car line, within this
 CAR_NODE_TOL = 3.0                # ... snapped to a car NODE (vertex) if one is within this, else to the line
 PLAZA_CONNECT_TOL = 3.0           # a plaza-perimeter piece's end is tied to the nearest real line within this
 
 PRESETS = {
-    # unchanged from TASK_32
+    # unchanged
     "light":  dict(spur_len=25, min_seg=8,  simplify_tol=3.0, node_cluster=8,  straight_tol=5,  dup_tol=3,
                    loop_max=80,  stem_max=40,  parallel_tol=10),
     "medium": dict(spur_len=40, min_seg=15, simplify_tol=4.0, node_cluster=12, straight_tol=8,  dup_tol=6,
@@ -75,7 +74,7 @@ PRESETS = {
 UNNAMED_WIDMUNG = ("9997", "9999", "")     # Strassenachse without a name and with one of these Widmung codes = "unnamed"
 RING_MAX_LEN, RING_COMPACT = 170.0, 0.85     # roundabout: circumference <= m, 4*pi*A/P^2 >= value (car only, unused here)
 
-# TASK_34 part 2: OSM highway classes counted as pedestrian paths. Deliberately NOT residential/service/tertiary/
+# OSM highway classes counted as pedestrian paths. Deliberately NOT residential/service/tertiary/
 # living_street (present in the raw OSM extract via foot=yes tagging on ordinary streets — those are roads, ATKIS
 # already carries them in "car") and NOT track (heavily overlaps weimar_atkis_fahrwegachse, which is already a
 # pedestrian source below; adding OSM track on top would double most field/forest tracks).
@@ -100,7 +99,7 @@ def working_area():
 
 
 def load_osm_pedestrian(work):
-    """TASK_34 part 2: OSM footway/path/pedestrian/steps/cycleway as an extra pedestrian source."""
+    """OSM footway/path/pedestrian/steps/cycleway as an extra pedestrian source."""
     out = []
     fc = json.load(open(DATA / "weimar_pedestrian_osm.geojson", encoding="utf-8"))
     for f in fc["features"]:
@@ -136,7 +135,7 @@ def load_lines(network, work):
             p = f["properties"]
             v = p.get(key)
             cls = f"{obj}:{key}={'' if v in (None, '') else str(v).split('.')[0]}"
-            # unnamed street axis: no name and Widmung 9997/9999/empty (TASK_32 rule 1: unnamed dead ends go faster)
+            # unnamed street axis: no name and Widmung 9997/9999/empty (rule 1: unnamed dead ends go faster)
             unnamed = (obj == "AX_Strassenachse" and not (p.get("Name") or p.get("name"))
                        and ("" if p.get("Widmung") in (None, "") else str(p.get("Widmung")).split(".")[0]) in UNNAMED_WIDMUNG)
             geom = transform(TO_UTM, shape(g))
@@ -151,7 +150,7 @@ def load_lines(network, work):
 
 
 def plaza_perimeter_lines(lines, work, stats):
-    """TASK_34 part 2: fixes the two v2 bugs diagnosed in TASK_33 part A.
+    """Fixes the two v2 bugs diagnosed in part A.
 
       bug 1 (invented diagonals) — v2's `plaza_star_lines` cut every line at the plaza boundary and replaced the
         inside with a straight-line star from every entry to one hub point. Not done any more: real lines are
@@ -207,9 +206,9 @@ def plaza_perimeter_lines(lines, work, stats):
     return lines + add
 
 
-# ----------------------------------------------------------------------------- TASK_34 part 2: car reference
+# ----------------------------------------------------------------------------- car reference
 def load_car_reference():
-    """The fixed car network (v2 / TASK_32, byte-identical to data/processed/space_syntax_v2_task32/), as
+    """The fixed car network (v2, byte-identical to data/processed/space_syntax_v2_task32/), as
     read-only geometry. Never rebuilt, never modified — every function below only reads from this."""
     fc = json.load(open(CAR_REFERENCE, encoding="utf-8"))
     lines, bridge = [], []
@@ -227,7 +226,7 @@ def load_car_reference():
 
 
 def snap_ends_to_car(lines, car, stats, touch):
-    """TASK_34 part 2: every pedestrian line end within CAR_SNAP_TOL of car is moved exactly onto it — onto a
+    """Every pedestrian line end within CAR_SNAP_TOL of car is moved exactly onto it — onto a
     car vertex if one is within CAR_NODE_TOL, else onto the nearest point of the nearest car line. Car itself is
     never touched (no vertex is added to it). Every coordinate used is added to `touch` (a set), so the caller
     can protect it (Graph.build's car_node_keys) through the rest of the cleaning pipeline — a line-projection
@@ -261,7 +260,7 @@ def snap_ends_to_car(lines, car, stats, touch):
 
 
 def node_at_car_crossings(lines, car, stats, touch):
-    """TASK_34 part 2: every at-grade crossing of a pedestrian line with a car line gets a vertex inserted into
+    """Every at-grade crossing of a pedestrian line with a car line gets a vertex inserted into
     the PEDESTRIAN line (car stays untouched). Bridge/tunnel pairs (either side flagged) are excluded — those
     are declared union unlinks, written/reported by check_ss_car_reference.py, not connected here."""
     inserted = skipped_unlink = 0
@@ -410,8 +409,8 @@ class Graph:
         self.bound = work.exterior
         self.border = set()
         self.keymap = {}
-        self.removed = []          # [(coords, rule)] deleted by the TASK_32 rules, for the *_removed.geojson files
-        self.car_nodes = set()     # TASK_34: nodes that coincide with the car reference — never treated as islands,
+        self.removed = []          # [(coords, rule)] deleted rules, for the *_removed.geojson files
+        self.car_nodes = set()     # nodes that coincide with the car reference — never treated as islands,
                                    # never pruned/merged/contracted away (the join to car must stay a real vertex)
 
     def node_at(self, xy):
@@ -518,7 +517,7 @@ def _oriented(d, n_end):
     return list(reversed(d["coords"])), d["v"]
 
 
-# --- graph operations (unchanged from TASK_32 except: no rule ever touches a node in g.car_nodes — the join to
+# --- graph operations (unchanged except: no rule ever touches a node in g.car_nodes — the join to
 # the fixed car reference must stay a real vertex of pedestrian, or the two networks drift apart again).
 def dissolve_deg2(g, st):
     n_changed = 0
@@ -598,7 +597,7 @@ def fix_loops_and_dups(g, P, st):
                 hd = LineString(g.edges[k]["coords"]).hausdorff_distance(ge)
                 if hd <= P["dup_tol"]:
                     dup, rule = k, "dup"; break
-                # TASK_32 rule 2: short detour = two edges between one pair of nodes of nearly equal length
+                # rule 2: short detour = two edges between one pair of nodes of nearly equal length
                 if abs(g.length(e) - g.length(k)) < P["parallel_tol"] and hd <= 2 * P["parallel_tol"]:
                     dup, rule = k, "2_parallel"; break
             if dup is None:
@@ -614,9 +613,9 @@ def fix_loops_and_dups(g, P, st):
 
 
 def prune_spurs(g, P, st):
-    """TASK_32 rule 1: free ends (dead end -> nearest node of degree >= 3) <= spur_len are removed; unnamed street
+    """Rule 1: free ends (dead end -> nearest node of degree >= 3) <= spur_len are removed; unnamed street
     axes (Widmung 9997/9999, no name) up to 2 x spur_len. Free ends on the area border are clip artefacts: kept,
-    except stubs shorter than min_seg. TASK_34: a free end that IS a car-reference node is never a spur (it is
+    except stubs shorter than min_seg. a free end that IS a car-reference node is never a spur (it is
     an attachment point to car, e.g. a path that ends exactly at a street) — those short stubs would otherwise
     be deleted by this rule, breaking the join to car."""
     total = 0
@@ -647,7 +646,7 @@ def prune_spurs(g, P, st):
 
 
 def remove_lollipops(g, P, st):
-    """TASK_32 rule 2: a small cycle attached to the network at ONE node (turnaround loop). Cycle perimeter <= loop_max
+    """Rule 2: a small cycle attached to the network at ONE node (turnaround loop). Cycle perimeter <= loop_max
     -> removed; the stem (now a dead end) <= stem_max -> removed too, longer stems stay and get turnaround_removed."""
     H = nx.Graph()
     for e, d in g.edges.items():
@@ -905,9 +904,9 @@ def simplify_edges(g, P, st):
     return g
 
 
-# ----------------------------------------------------------------------------- TASK_34: island rule vs. car
+# ----------------------------------------------------------------------------- island rule vs. car
 def remove_islands_vs_car(g, st):
-    """TASK_34 replacement for TASK_32's `union_filter`: car is fixed reference geometry, its nodes are marked
+    """Replacement for `union_filter`: car is fixed reference geometry, its nodes are marked
     on this graph as `car_nodes` (Graph.build/renode_if_needed). A pedestrian component is kept if it is the
     largest pedestrian component, OR it touches the working-area border, OR any of its nodes is a car_node —
     i.e. it reaches the rest of the network (car ∪ pedestrian) through car."""
@@ -975,8 +974,8 @@ def prepare_pedestrian(work, report, car):
     st0["source_lines_clipped"] = len(lines)
     st0["source_bridge_flagged"] = sum(1 for l in lines if l["bridge"])
     lines = plaza_perimeter_lines(lines, work, st0)
-    lines = snap_ends_to_car(lines, car, st0, touch)       # TASK_34 part 2
-    lines = node_at_car_crossings(lines, car, st0, touch)  # TASK_34 part 2
+    lines = snap_ends_to_car(lines, car, st0, touch)
+    lines = node_at_car_crossings(lines, car, st0, touch)
     lines = snap_lines(lines, SNAP_TOL, st0)               # pedestrian-to-pedestrian, as before
     noded = node_lines(lines)
     st0["noded_pieces"] = len(noded)
@@ -1005,7 +1004,7 @@ def build_one(preset, work, noded, car, car_keys):
 
 
 def snap_final_free_ends(feats, car, st):
-    """TASK_34 safety net, second half: a free end created DURING cleaning (spur removal exposing a former
+    """Safety net, second half: a free end created DURING cleaning (spur removal exposing a former
     interior point, node clustering moving a node to a centroid, short-edge contraction averaging two node
     positions) never went through snap_ends_to_car (which only ran once, on the raw source lines) and can end
     up a few metres from car without being exactly on it. Snapped here for every degree-1 pedestrian end that
@@ -1073,7 +1072,7 @@ def snap_final_free_ends(feats, car, st):
 
 
 def insert_final_car_crossings(feats, car, st):
-    """TASK_34 safety net: graph cleaning (dissolve_deg2 merging degree-2 chains, Douglas-Peucker / straightening
+    """Safety net: graph cleaning (dissolve_deg2 merging degree-2 chains, Douglas-Peucker / straightening
     in simplify_edges) can simplify away an interior vertex that used to sit exactly on a car crossing, even
     though it started out protected as a GRAPH NODE (car_nodes) at the time it was created — dissolve_deg2 folds
     a car_node's neighbours into one edge only when the car_node itself is NOT the shared node, but a vertex
@@ -1174,7 +1173,7 @@ def main():
     report["car_reference_lines"] = len(car["lines"])
     report["car_reference_nodes"] = len(car["nodes"])
     noded, touch = prepare_pedestrian(work, report, car)
-    # TASK_34 fix: protect every coordinate a pedestrian line was snapped onto (car's own vertices AND the
+    # protect every coordinate a pedestrian line was snapped onto (car's own vertices AND the
     # line-projection / crossing-insertion targets `touch` collected in prepare_pedestrian) from later cleaning
     # steps (dissolve_deg2, node clustering, contraction) — those only checked car's raw vertex list before,
     # which is a small minority of the actual snap targets (most ends snap onto a car LINE's interior).
